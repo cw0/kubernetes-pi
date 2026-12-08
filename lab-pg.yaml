@@ -18,6 +18,10 @@ spec:
       shared_buffers: "256MB"
       max_connections: "100"
       log_min_duration_statement: "500"
+    pg_hba:
+      - hostssl all all 10.0.0.0/24 scram-sha-256
+      - hostssl all all 10.42.0.0/16 scram-sha-256
+      - hostnossl all all all reject
   bootstrap:
     initdb:
       database: study

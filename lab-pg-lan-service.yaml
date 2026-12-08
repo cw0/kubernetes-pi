@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: lab-pg-lan
+  namespace: databases
+spec:
+  type: LoadBalancer
+  selector:
+    cnpg.io/cluster: lab-pg
+    cnpg.io/instanceRole: primary
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: 5432
