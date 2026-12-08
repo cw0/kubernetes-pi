@@ -2,7 +2,15 @@
 garage.toml
 *.bak
 *.key
+*.pem
+*.crt
+*.p12
 *.secret
-k3s-token
+*.kubeconfig
 kubeconfig
+k3s-token
+*.tar.gz
+credentials*
+secrets/
 .env
+.env.*
