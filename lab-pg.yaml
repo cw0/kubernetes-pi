@@ -1,0 +1,41 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: lab-pg
+  namespace: databases
+spec:
+  instances: 3
+  storage:
+    size: 20Gi
+    storageClass: local-path
+  resources:
+    requests:
+      memory: 1Gi
+    limits:
+      memory: 2Gi
+  postgresql:
+    parameters:
+      shared_buffers: "256MB"
+      max_connections: "100"
+      log_min_duration_statement: "500"
+  bootstrap:
+    initdb:
+      database: study
+      owner: study
+  backup:
+    barmanObjectStore:
+      destinationPath: s3://cnpg-backups/lab-pg
+      endpointURL: http://garage.garage.svc.cluster.local:3900
+      s3Credentials:
+        accessKeyId:
+          name: garage-s3
+          key: ACCESS_KEY_ID
+        secretAccessKey:
+          name: garage-s3
+          key: SECRET_ACCESS_KEY
+        region:
+          name: garage-s3
+          key: REGION
+      wal:
+        compression: gzip
+    retentionPolicy: "7d"

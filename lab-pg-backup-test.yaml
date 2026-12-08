@@ -1,0 +1,8 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Backup
+metadata:
+  name: lab-pg-manual-1
+  namespace: databases
+spec:
+  cluster:
+    name: lab-pg

@@ -1,0 +1,8 @@
+# Secrets and local-only files. Never commit these.
+garage.toml
+*.bak
+*.key
+*.secret
+k3s-token
+kubeconfig
+.env

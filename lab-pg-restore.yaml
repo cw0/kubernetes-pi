@@ -1,0 +1,28 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: lab-pg-restore
+  namespace: databases
+spec:
+  instances: 1
+  storage:
+    size: 20Gi
+    storageClass: local-path
+  bootstrap:
+    recovery:
+      source: lab-pg
+  externalClusters:
+    - name: lab-pg
+      barmanObjectStore:
+        destinationPath: s3://cnpg-backups/lab-pg
+        endpointURL: http://garage.garage.svc.cluster.local:3900
+        s3Credentials:
+          accessKeyId:
+            name: garage-s3
+            key: ACCESS_KEY_ID
+          secretAccessKey:
+            name: garage-s3
+            key: SECRET_ACCESS_KEY
+          region:
+            name: garage-s3
+            key: REGION
