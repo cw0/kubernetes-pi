@@ -1,0 +1,22 @@
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: garage-store
+  namespace: databases
+spec:
+  configuration:
+    destinationPath: s3://cnpg-backups/lab-pg
+    endpointURL: http://garage.garage.svc.cluster.local:3900
+    s3Credentials:
+      accessKeyId:
+        name: garage-s3
+        key: ACCESS_KEY_ID
+      secretAccessKey:
+        name: garage-s3
+        key: SECRET_ACCESS_KEY
+      region:
+        name: garage-s3
+        key: REGION
+    wal:
+      compression: gzip
+  retentionPolicy: "7d"
