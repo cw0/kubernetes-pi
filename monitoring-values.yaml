@@ -16,6 +16,10 @@ prometheus:
               storage: 10Gi
 alertmanager:
   alertmanagerSpec:
+    # Config and SMTP password live in Secrets created by hand; no addresses or passwords in git
+    configSecret: alertmanager-config
+    secrets:
+      - alertmanager-smtp
     resources:
       requests: {cpu: 10m, memory: 32Mi}
       limits: {memory: 128Mi}
