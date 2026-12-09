@@ -42,6 +42,19 @@ spec:
         - ipBlock: {cidr: 10.42.4.1/32}
       ports:
         - port: 5432
+    # API server proxy (kubectl cnpg status) reaches instances on 8000 from the same addresses
+    - from:
+        - ipBlock: {cidr: 10.0.0.0/24}
+        - ipBlock: {cidr: 10.42.0.0/32}
+        - ipBlock: {cidr: 10.42.0.1/32}
+        - ipBlock: {cidr: 10.42.1.0/32}
+        - ipBlock: {cidr: 10.42.1.1/32}
+        - ipBlock: {cidr: 10.42.3.0/32}
+        - ipBlock: {cidr: 10.42.3.1/32}
+        - ipBlock: {cidr: 10.42.4.0/32}
+        - ipBlock: {cidr: 10.42.4.1/32}
+      ports:
+        - port: 8000
     - from:
         - namespaceSelector:
             matchLabels:
