@@ -1,0 +1,55 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: lab-pg-alerts
+  namespace: monitoring
+  labels:
+    release: kps
+spec:
+  groups:
+    - name: lab-pg
+      rules:
+        - alert: LabPgInstanceDown
+          expr: cnpg_collector_up{cluster="lab-pg"} == 0
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "lab-pg instance {{ $labels.pod }} is not reporting"
+        - alert: LabPgReplicationLagHigh
+          expr: max by (pod) (cnpg_pg_replication_lag) > 60
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Replication lag on {{ $labels.pod }} is above 60s"
+        - alert: LabPgBackupFailed
+          expr: barman_cloud_cloudnative_pg_io_last_failed_backup_timestamp > barman_cloud_cloudnative_pg_io_last_available_backup_timestamp
+          for: 10m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Latest lab-pg backup failed and no newer one has succeeded"
+        - alert: LabPgNoRecentBackup
+          expr: time() - barman_cloud_cloudnative_pg_io_last_available_backup_timestamp > 26 * 3600
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "No successful lab-pg backup in the last 26 hours"
+        - alert: LabPgWalArchiveFailing
+          expr: increase(cnpg_pg_stat_archiver_failed_count[15m]) > 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "WAL archiving is failing for lab-pg"
+    - name: storage
+      rules:
+        - alert: VolumeAlmostFull
+          expr: (kubelet_volume_stats_available_bytes / kubelet_volume_stats_capacity_bytes) < 0.15
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Volume {{ $labels.persistentvolumeclaim }} in {{ $labels.namespace }} has less than 15% free"
