@@ -1,0 +1,14 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: alertmanager-smtp
+  namespace: monitoring
+spec:
+  encryptedData:
+    password: AgAeYVObD0vla2XJ4uOu0hBRVnyI5iuzBMsxu5zWnYwhZ12JQ5N6C502c9EcFTMvrjpkzmNvnBm+wzys28sk1UUikUYVs6aD8Ujk+4zHf9IFCH9vayyLQck80DQGaZXbWlnRjhZOQiLp4v7aryyObICEwC/WafUOdbAyFPx4wIkYBfd522Qy0WcRjFDUZc5huSEj0Q78r0H0siOj4AQ1Vn2tNPwzWPJRmb5PvVNuGp4dVxSd57/J1LQK+wAxwGSJTQpR7N/vhP+WV5nwZ5A1p79w3QzHRt0xDNqQX3tVJWSAPPTPFpQOtgmpRMTZT6QoYoRu+RzIl276KN3VLiX3ddJdPyp2XxODAOoDm6Hb7N9cyzSDFZdXffWiaEVdvXGQkTvGR9fCACwL0jWH29jjG1bWU6444ZWlCWGDNJ1oNg2V6ZKSRdTcRvuuaJraMRJTIoB9kCIx9AaHtNIHd7FdLGdCKUlSUTi4DMOUe+AUqGkCshcEseOV+OtM9i4T4MvxYmZzMsIbNktrho6jCzzXRqGh8QGJphit3+3CbEk1nHwXrr2eO/WpBAjUJGxf0IhzsGjI/rGNZRLl0Ir7P5PDR/104yaZEihOkslr8Wil0HpxXGJOUjP8HixvWfUUPB76Ba1M0nvy1JCTwspVK/JIypz6Kvg1SqI36Oyu33ppI6QoVSH/l+U/FoJv61rN8P/g/xZjMs6Rdtr+3ColfMJGFn+17p/q
+  template:
+    metadata:
+      name: alertmanager-smtp
+      namespace: monitoring
+    type: Opaque
