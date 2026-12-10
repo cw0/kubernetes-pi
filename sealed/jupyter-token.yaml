@@ -1,0 +1,14 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: jupyter-token
+  namespace: notebooks
+spec:
+  encryptedData:
+    JUPYTER_TOKEN: AgBq0qP347L7PKqrSQDuDVTOSapaAbvedUcPQ5Cg/L96h3jsCfyiE+sngc1e9Mx95KgHYislFdtqggH8Peo5BRDbpxA3ik0cn67zS0S6DGFLwEY7r5j+EQvkPj8liWjgvGa6syLXgyVRP/iqv4j0CuwOvJ6uv0cyrgz+WOwrJqXQScWCvfyeArljmr5zcODXGAT6e8Bq4dqO0Jg6cSvVnnNV6aAdOabPlEtVPujApp25cas76Mo/5T5cL13+/0Sfo4OWyGFjv2irv3pk2+NfWQayAX/EWTMkZIijfpvQ2dBX3fnwCccEi/G+0/rJzFzSMLiVE7NTzx3Q4MZS73HF2bvklyZ4a2XIrFvBgEZ6bu3aJwoSHb1b6VHy6NyhjjkvWA7f749b91zgjMHfrHYBWyeSf5rrfHglKZ2pIzWYri1esccEeJFBklT4dkPPIrxDq/tooLzNzTCcCEQw8g7L6AlUUexzkLzZ2lhXfNKtXpmsbe7yPANG/EAGIBos8yq3npIMfQi0wKnuTLoGmjkplo5tIrcbW2XpkVUk0hVsX3i/i0oKIBwt27PMbGuELOttNTXz8fCx+ZRoDMOtsBEUvwJEE1McTirUoddJl5n+0vIw7JD+XFmixDo62pip1WMicgcPSrgRfxLp6voSURacHq9Wxm6V8z8F+2DGdEq5givBTI9UBm4kxbO69ZCdixQV9My+athUgC7FwFdQaiIXR03Cf9fglr3bXHaXUd6yCUi/eWsV189jl2b+MxPjtXfhh2jjzWGiijCZ8Rg2MvdF64ni
+  template:
+    metadata:
+      name: jupyter-token
+      namespace: notebooks
+    type: Opaque

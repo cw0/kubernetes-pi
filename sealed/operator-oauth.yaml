@@ -1,0 +1,20 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: operator-oauth
+  namespace: tailscale
+spec:
+  encryptedData:
+    client_id: AgBkD27bNtuOVJd86fjZhFz86jKOFjuneOW8lTmrazkTSAssasVG5Fjh490Zk2VOasofi9TlXmVj9jDi8wE8++Z12vbL9y91cr3NASLUps6ZX1rSWbcrgS5RREPzIAhHeqcuRbCKeowWa60NviTRPBwa+o985536hjRn6o9BJgSRUBp/BUzN6XsrV4kOuU/YYF311/b+qM2YdMOEFdUrgaBlsIhjI7iMwKnwBNYIyb0vACVKdnUOK/cAKN3X/jVquGVlfyHrY47iJbYzagEpMUSKTwtqZGVkwiOkYWHB6/jVqf8yJCKu9qqyUh64QidJjzzcKS/CJFCI3xnn1VYDKdmKwL2GBFbPBm+5fu9/b+s40nEfETPe4C0ctgv6zNa6c6iaeQfoMZw1xiAjsvK1inIB4tUzxA7v4y0T/7rE67sehP8KAwVqhQk2zwU3bPsD6y+mv/qIq1KiCipzoY2NtVkTaUBt/9MzfIy9BPNvim8UWqdVz5dwewrJRx7Y/aLp6JNv2dNnMxNvn42BDPQwA1BzbDzHcBLQ61ZpS3miwgcJZfKeGvpr6/9Ct9GPpagGRFv56RPvwQxw1VomAwpIYolEOCorQt75u9HfPHi4gMTbv3zlcRhBuKdRN8oH1pdBSATSsYQmBk/Xppgi+yF4s1L1WDMyDFWCWwIqtB/JrC4NwdjYu5rJNsAfzAwpiTx2HMrr7IqhIPk85jKEKxLg+53ung==
+    client_secret: AgBSil2ku4Ev4olzSZqYoFVMqI1Kk1zdM13gebVTmG5djdEFdEJWU+2OnzBzkoGKQGhlwsp+ciL8PXu7UhgOhj2E8TCoeGvwnC36wWZcawM7KwCLEPoy5Ojl2Fso+7IE3/n9TM6xav/zTVGtSpJFRueyktBda0jThEpVyHOn9hpEYk0Kq0VVs9An6b6xBmdav4hIT8SmDq+1HYr+t/4taJH5N9C7s7p9ZAM+TteLE6acspU7TyE2oNr5CwXW62jvtGyeai9KLmUA1S7s4IQ+bg5uxhXyy7eQsn3tyZ5wASW+jLFgbNUlVkZgpwNMF7D7qqkpXam44IMgurLWzPIYodvL0A0F0zEc6uLIwdcGk7XbGG03UjgeSz7/UeyE3zgnwPMlp6lddoJcKUEM5N9pQrxS8sv8WGrHA3XNbokra3PyoSwBXtRKD2cKx8NycOlXp9xuQLHPm6Eol6wQ5RkBOg/wS9BVpVSj0vsjj5Pj6YgjvvBPateJ9/kQUomdr9zbFtnoe2ilnWzU1C9JKttQsHAxEgn1Iv+v/dQcrE8fCAKeyeIclupFl8mq7kudCtA8iZzx5T/X4e8XTWr4aTshwzrCnDko1BCFa1OSo3N8g3Awh+Ug47yytMsi2pwblwJFOZUQpqJOIzP27qy3VDJGb3N7zwpSmxh0Wn0giKwp8nGdrf1wBcYtQ7T/p8S+9KyRjLXPJNk49TNPDk8HBkXlt0Eb07A+JEaBEHksXNpOpvsgk7ESxPXlfb/0WkyvjfQjY6puhgmvT7Mk0UfunHvsm1M=
+  template:
+    metadata:
+      annotations:
+        meta.helm.sh/release-name: tailscale-operator
+        meta.helm.sh/release-namespace: tailscale
+      labels:
+        app.kubernetes.io/managed-by: Helm
+      name: operator-oauth
+      namespace: tailscale
+    type: Opaque
