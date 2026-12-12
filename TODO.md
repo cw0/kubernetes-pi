@@ -153,6 +153,16 @@ Cluster layout: lab-1, lab-2, lab-3 are control-plane nodes with embedded etcd. 
 - [ ] dbt transformations on the processed data
 - [ ] Iceberg as the storage format, after the Flink and dbt steps work
 - [ ] Monitoring for Kafka and Flink added to Grafana, with the same ServiceMonitor and alert pattern as `lab-pg`
+- Memory budget (estimates, not measured; re-measure once the boundary service publishes real traffic):
+  - Kafka single broker in KRaft mode: about 1–1.5 GB. Set the JVM heap explicitly, for example 512m–1g
+  - Strimzi cluster and entity operators: about 300–400 MB
+  - Flink with one JobManager and one TaskManager: about 1.5–2.5 GB. Shrink the TaskManager to about 1 GB process memory for small windowed aggregations
+  - dbt: about 300–500 MB while a run is active. Run it as a CronJob
+  - Query engine for Iceberg and dbt (DuckDB, Trino, or Spark): not chosen yet. DuckDB is the lightest; Trino or Spark would take several GB
+  - Total without the query engine: about 3–5 GB across the cluster. About 32 GB total, about 11 GB in use now
+- Placement: pin Kafka and Flink to lab-3 and lab-4 so lab-1 (already at 47% memory, and it runs Prometheus) doesn't fill up
+- Storage: SD cards wear under continuous writes from Kafka logs and Flink checkpoints. Plan the SSD replacement before the pipeline runs long-term. Flink checkpoints go to Garage (S3), not local disk
+- Data volume estimate: 100 messages per second at about 250 bytes each is about 2 GB a day. Actual rate depends on the Coinbase channels and products subscribed
 
 ## Cleanup later (Windows Docker)
 - [ ] Delete the backups made while fixing Docker Desktop: `C:\Users\<user>\AppData\Local\Docker\run.stale-backup` and `C:\Users\<user>\AppData\Local\docker-secrets-engine.stale-backup`
