@@ -33,22 +33,6 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: frontend-https
-  namespace: website
-spec:
-  ingressClassName: tailscale
-  defaultBackend:
-    service:
-      name: website-tailnet
-      port:
-        number: 8080
-  tls:
-    - hosts:
-        - frontend
----
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
   name: jupyter-https
   namespace: notebooks
 spec:
