@@ -22,7 +22,7 @@ spec:
         runAsNonRoot: true
       containers:
         - name: nginx
-          image: ghcr.io/cw0/coin-ticker-frontend:sha-58ea7176698f99230f369c56db157791f6101245
+          image: ghcr.io/cw0/coin-ticker-frontend:sha-e84bcdafc90b118a4d04a08dff2a7aaa21a9a587
           ports:
             - containerPort: 8080
           securityContext:
