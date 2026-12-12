@@ -44,47 +44,54 @@ Everything under `clusters/lab/` is applied by Flux, which watches `main` and re
 Not applied by Flux, on purpose:
 - `lab-pg-restore.yaml` and `lab-pg-backup-plugin-test.yaml` (at the repo root): one-off restore and backup tests. Applying them automatically would create a scratch cluster or a manual backup.
 
-## Not in this repo
+## Secrets
 
-Keep these out of git. Each one is either a secret or a value that must be recreated on a rebuild:
+App secrets are SealedSecrets committed under `clusters/lab/sealed/`. Each file holds only ciphertext, which only the cluster's sealed-secrets controller can decrypt. The controller's private key is never in git. It lives in the `kube-system` Secret `sealed-secrets-key*`, and a copy is kept off the cluster.
 
-| What | Where it lives | How to recreate it |
+| Secret | Namespace | Sealed file |
 |---|---|---|
-| Garage config | Secret `garage-config`, namespace `garage` | Create from your local `garage.toml` (git-ignored) |
-| Garage S3 key | Secret `garage-s3`, namespace `databases` | Create after the Garage layout and key exist |
-| Alertmanager config | Secret `alertmanager-config`, namespace `monitoring` | Write the Alertmanager YAML with the SMTP settings, then create the Secret from it |
-| Gmail app password | Secret `alertmanager-smtp`, namespace `monitoring`, key `password` | Create a Gmail app password and store it in the Secret |
-| Grafana admin login | Secret `grafana-admin`, namespace `monitoring` | Keys `admin-user` and `admin-password` |
-| pgAdmin login | Secret `pgadmin-login`, namespace `pgadmin` | Keys `email` and `password` |
-| Tailscale OAuth client | Tailscale admin console, then the operator's install | Create it in the admin console, and keep the values out of git |
-| k3s join token | `/root/k3s-token` on lab-1 | Read from `/var/lib/rancher/k3s/server/node-token` |
-| Kubeconfig | `/etc/rancher/k3s/k3s.yaml` | Copy it to the workstation and point the server at lab-1 |
-| Garage node ID and layout | Garage's own state | Get the ID with `garage status` after a rebuild |
+| `alertmanager-config` | monitoring | `alertmanager-config.yaml` |
+| `alertmanager-smtp` (Gmail app password) | monitoring | `alertmanager-smtp.yaml` |
+| `grafana-admin` | monitoring | `grafana-admin.yaml` |
+| `pgadmin-login` | pgadmin | `pgadmin-login.yaml` |
+| `jupyter-token` | notebooks | `jupyter-token.yaml` |
+| `operator-oauth` (Tailscale OAuth) | tailscale | `operator-oauth.yaml` |
+| `tailscale-oauth-values` | tailscale | `tailscale-oauth-values.yaml` |
+| `garage-config` (`garage.toml`) | garage | `garage-config.yaml` |
+| `garage-s3` (Garage S3 key) | databases | `garage-s3.yaml` |
+
+Not in git, and needed on a rebuild:
+
+- **sealed-secrets private key:** the off-cluster backup of `sealed-secrets-key*`. Without it, the sealed files can't be decrypted, and each secret would need to be recreated by hand. Keep this copy somewhere private, not in the repo.
+- **k3s join token:** `/var/lib/rancher/k3s/server/node-token` on lab-1. It's read when the cluster is built, so the token itself is never committed.
+- **Tailscale login:** each node's `tailscale up` approval, made from your account. It's not stored in git.
+- **Kubeconfig:** `/etc/rancher/k3s/k3s.yaml` on the servers. Copy it to the workstation rather than committing it.
+- **Garage node ID and layout:** Garage's own state on its volume. It's recreated on a rebuild, not restored from git.
+- **CloudNativePG generated secrets** (`lab-pg-app`, `lab-pg-ca`): the operator creates these itself, so nothing needs to be stored.
 
 ## Node settings (not managed by git)
 
 These live on each Pi, so set them on every node during a rebuild:
 
+- **Static address:** set in NetworkManager on the `ypsatlanta` Wi-Fi connection, with the node's address from the table above, gateway `10.0.0.1`, and the Xfinity DNS servers.
+- **Tailscale:** install the client and run `tailscale up`, then approve the device.
+- **k3s config:** `/etc/rancher/k3s/config.yaml` with the container log limits (`kubelet-arg`, 10Mi and 3 files). On the servers, also `tls-san` with the node's tailnet name.
 - **Journal cap:** `/etc/systemd/journal.conf.d/size.conf` with `SystemMaxUse=200M` and `MaxRetentionSec=1week`.
-- **Container log limits:** `/etc/rancher/k3s/config.yaml` with `kubelet-arg` set to `container-log-max-size=10Mi` and `container-log-max-files=3`.
 - **Swap off:** remove the swap entry from `fstab`, and delete any swap file.
 - **Unattended security upgrades,** with automatic reboot turned off.
 - **SSH keys only,** with root login disabled and fail2ban on the sshd jail.
 
 ## Rebuild order
 
-1. Set hostnames, static addresses, and `/etc/hosts` on all four nodes. Turn swap off, enable the memory cgroup, and apply the node settings above.
-2. Install k3s: servers lab-1 to lab-3 with the token, and the lab-4 agent.
-3. Install the CNPG operator with Helm into `cnpg-system`.
-4. Create namespace `garage` and the `garage-config` secret, then apply `garage.yaml`.
-5. Assign the Garage layout, create the `cnpg-backups` bucket, and create a key with bucket access.
-6. Create the `garage-s3` secret in namespace `databases`.
-7. Apply `lab-pg.yaml`, `garage-objectstore.yaml`, and `lab-pg-scheduled-backup.yaml`.
-8. Apply the NetworkPolicies in `netpol/`, one set at a time. Confirm the cluster stays healthy and a backup completes after each step.
-9. Install kube-prometheus-stack, Loki, and Alloy with their values files, then apply `loki-datasource.yaml`.
-10. Create the Alertmanager and Grafana Secrets, then `helm upgrade` kube-prometheus-stack with `monitoring-values.yaml`.
-11. Install the Tailscale operator, then apply `ingress-https.yaml` and the `*-tailnet.yaml` services.
-12. Apply `pgadmin.yaml`, `notebooks.yaml`, and `website.yaml`.
+Flux manages everything under `clusters/lab/`, so after the nodes and k3s are up, a rebuild is mostly bootstrap plus a few checks.
+
+1. **Prepare the nodes.** Set hostnames and `/etc/hosts`, apply the static addresses and node settings above, and install Tailscale on each node.
+2. **Install k3s.** Start lab-1 as the first server with embedded etcd, join lab-2 and lab-3 as servers, and join lab-4 as an agent. Use the same node token for all of them.
+3. **Bootstrap Flux.** Run `flux bootstrap github` against `kubernetes-pi` on `main`, with `--path=clusters/lab` and the image automation controllers. Use a fine-grained token entered in your own terminal, not pasted into chat.
+4. **Restore the sealed-secrets key.** When the `sealed-secrets` HelmRelease creates its controller, restore the backed-up key Secret into `kube-system` and restart the controller. Then the SealedSecrets decrypt, which you can confirm with `kubectl get sealedsecrets -A` showing `SYNCED True`.
+5. **Let Flux reconcile.** Operators (sealed-secrets, cert-manager, CloudNativePG), the Barman plugin, monitoring, the Tailscale operator, the apps, and the databases all come up from git. Check with `flux get kustomizations` and `flux get helmreleases -A`.
+6. **Set up Garage.** Once the `garage-0` pod is running, assign its layout (`garage status`, then `garage layout assign` and `garage layout apply`), create the `cnpg-backups` bucket, and create a key with access to it. Reseal the new key as `garage-s3` in `clusters/lab/sealed/`, commit, and let Flux apply it.
+7. **Check Postgres.** A new `lab-pg` cluster starts empty. Restoring the data means recovering from the Garage backups with a separate recovery Cluster, such as `lab-pg-restore.yaml`, which stays out of the Flux path on purpose. Don't let Flux apply it.
 
 ## Backups
 
