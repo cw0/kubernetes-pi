@@ -20,6 +20,8 @@ spec:
     spec:
       securityContext:
         runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
       containers:
         - name: coinbase-feed
           image: ghcr.io/cw0/coinbase-feed:ci-2 # {"$imagepolicy": "flux-system:coinbase-feed:tag"}
