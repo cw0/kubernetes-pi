@@ -22,8 +22,8 @@ lab-1 to lab-3 form the embedded-etcd control plane. Each node has a static addr
 - **Garage:** single instance on lab-4, bucket `cnpg-backups`.
 - **Monitoring:** kube-prometheus-stack in `monitoring` (Prometheus, Grafana, Alertmanager). Alertmanager sends email through Gmail SMTP.
 - **Logs:** Loki (single binary, 72h retention) with Grafana Alloy on each node, and a Loki data source in Grafana.
-- **Remote access:** Tailscale operator, with HTTPS Ingresses for Grafana, Prometheus, Jupyter, the website, and pgAdmin.
-- **Apps:** pgAdmin (`pgadmin`), Jupyter (`notebooks`), and a static website (`website`).
+- **Remote access:** Tailscale operator, with HTTPS Ingresses for Grafana, Prometheus, Jupyter, the frontend, and pgAdmin.
+- **Apps:** pgAdmin (`pgadmin`), Jupyter (`notebooks`), and the coin ticker frontend (`website` namespace).
 
 ## Files
 
@@ -36,7 +36,7 @@ Everything under `clusters/lab/` is applied by Flux, which watches `main` and re
 - `clusters/lab/databases/`: the `lab-pg` Cluster, its scheduled backup, Garage and its ObjectStore, the PodMonitor and alert rules, the LAN service, and their network policies (in `netpol/`)
 - `clusters/lab/monitoring/`: HelmReleases for kube-prometheus-stack, Loki, and Alloy, plus the Loki data source
 - `clusters/lab/tailscale/`: HelmRelease for the Tailscale operator
-- `clusters/lab/ingress/ingress-https.yaml`: Tailscale Ingresses for Grafana, Prometheus, Jupyter, pgAdmin, and the website
+- `clusters/lab/ingress/ingress-https.yaml`: Tailscale Ingresses for Grafana, Prometheus, Jupyter, pgAdmin, and the frontend
 - `clusters/lab/netpol/`: monitoring and tailnet network policies
 - `clusters/lab/sealed/`: SealedSecrets for every app secret, safe to commit because they hold only ciphertext
 - `clusters/lab/pgadmin/`, `clusters/lab/notebooks/`, `clusters/lab/website/`: the apps
