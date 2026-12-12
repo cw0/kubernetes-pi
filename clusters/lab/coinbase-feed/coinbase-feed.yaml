@@ -24,7 +24,7 @@ spec:
         runAsGroup: 65532
       containers:
         - name: coinbase-feed
-          image: ci-2 # {"$imagepolicy": "flux-system:coinbase-feed:tag"}
+          image: ghcr.io/cw0/coinbase-feed:ci-2 # {"$imagepolicy": "flux-system:coinbase-feed"}
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
