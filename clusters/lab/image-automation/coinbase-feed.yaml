@@ -1,0 +1,48 @@
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: coinbase-feed
+  namespace: flux-system
+spec:
+  image: ghcr.io/cw0/coinbase-feed
+  interval: 5m
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: coinbase-feed
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: coinbase-feed
+  filterTags:
+    pattern: '^ci-(?P<build>[0-9]+)$'
+    extract: '$build'
+  policy:
+    numerical:
+      order: asc
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageUpdateAutomation
+metadata:
+  name: coinbase-feed
+  namespace: flux-system
+spec:
+  interval: 5m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  git:
+    checkout:
+      ref:
+        branch: main
+    commit:
+      author:
+        name: fluxcdbot
+        email: fluxcdbot@users.noreply.github.com
+      messageTemplate: "Deploy coinbase-feed image {{range .Changed.Changes}}{{.NewValue}} {{end}}"
+    push:
+      branch: main
+  update:
+    path: ./clusters/lab
+    strategy: Setters
