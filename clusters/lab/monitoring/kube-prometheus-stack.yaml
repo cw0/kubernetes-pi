@@ -25,6 +25,12 @@ spec:
             memory: 32Mi
         secrets:
         - alertmanager-smtp
+    defaultRules:
+      rules:
+        # These rules read the API server histogram buckets dropped below
+        kubeApiserverBurnrate: false
+        kubeApiserverHistogram: false
+        kubeApiserverSlos: false
     grafana:
       admin:
         existingSecret: grafana-admin
@@ -40,6 +46,13 @@ spec:
         requests:
           cpu: 50m
           memory: 256Mi
+    kubeApiServer:
+      serviceMonitor:
+        # Drop the high-cardinality API server and etcd histogram buckets (about 60% of series)
+        metricRelabelings:
+          - sourceLabels: [__name__]
+            regex: "(apiserver|etcd)_.*_bucket"
+            action: drop
     kubeControllerManager:
       enabled: false
     kubeEtcd:
