@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: tailscale-oauth-values
+  namespace: tailscale
+spec:
+  encryptedData:
+    values.yaml: AgBTYe1Ofzy2SoLCqcNpW/PttDU5wmRHECM0uY5MH/4S8r8KdvAau3T0Ub3dLArhH5Qcf2ghU1Jy7QnHLZ7HOooQTpVOcuTIkSKzpp4SPatk33He+n5iPGEL4JNVT6YSddUne3t81tZEdxCBGQOiyOBIko487HnZUy7gryIFbXzD6RXG0QXPEOW+2fh6riDL8LVivzOBiUZ/xZIMYIwNcROjTuB7yyQ8EwWF5ED7w2Sh9ZYNFC1Yv/hgy1OLW0sEDW31J/BdFj7WnOaTW/+24OWb2Z1yJYv6Ah8WxDu5baLkuWJVdddpMmkdli+fL0Lvi2arcUzeNDZgCmn1Gkb22xnS/OPccbUhpiKiwcOyGmkgkCHiymTtCujsI33ILeJuLRpgTZE/gGqVf9erV4aIPqUzwmksk+/3e3Lgpxforl1wU7QQIw0x4zfeaWPoO+Nu/m55r0sHdrLe2MQaWLk/Z+EgSFC9MtmNSRGz5IV2ipyWBIsCcNah+i0AjVkJ6y1UJ1V6eEHaPg8/+W+BfXTB+ZmTTYH0GKs3fYGGqvKFFPfgdw2dQ0Et9Aq6ePIp6VwNB2x6BaMMBh64+885QCcLh+B36fLP3/dK4EVL1nWX+cd42aYNOTXcXuAuKmTUP/0EQpE0PVJi21rkLV1lI7wCGcwdolX349Ys8Bd9RgtjONmgNXjTRpuFBoXvS7wr4y5hQ0+tP1UoHyTUXL+nzp5VrSog0XVU5RXu2kEfrK1zs5NBjFY1BYRmrCxYgFGjcE0/Sa1Oti8yVUVk2QsLwgKT+W+NfMzeMDy2JYvnxxFj79tuvTVRLUnZLb6hcaeAmYzxKCbNl+RcwlG5oeRmyObH/bvwkKMphEI=
+  template:
+    metadata:
+      name: tailscale-oauth-values
+      namespace: tailscale
