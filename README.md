@@ -27,32 +27,22 @@ lab-1 to lab-3 form the embedded-etcd control plane. Each node has a static addr
 
 ## Files
 
-Core database and backups:
-- `lab-pg.yaml`: CNPG `Cluster` `lab-pg`, 3 instances
-- `lab-pg-scheduled-backup.yaml`: daily backup at 03:00
-- `garage.yaml`: Garage StatefulSet and Service (namespace `garage`), pinned to lab-4
-- `garage-objectstore.yaml`: barman `ObjectStore` `garage-store` pointing at `cnpg-backups`
-- `lab-pg-lan-service.yaml`: LoadBalancer for Postgres on the LAN
-- `lab-pg-backup-plugin-test.yaml`, `lab-pg-restore.yaml`: manual backup and restore examples
+Everything under `clusters/lab/` is applied by Flux, which watches `main` and reconciles the cluster to match. Files outside that path are not applied.
 
-Monitoring and logs:
-- `monitoring-values.yaml`: kube-prometheus-stack values, including the Alertmanager Secret references
-- `prometheus-lan-values.yaml`, `grafana-lan-values.yaml`: LoadBalancer services for Prometheus and Grafana
-- `lab-pg-podmonitor.yaml`, `lab-pg-alerts.yaml`: Postgres scraping and alert rules
-- `loki-values.yaml`, `alloy-values.yaml`, `loki-datasource.yaml`: logs
+- `clusters/lab/flux-system/`: Flux's own components and sync configuration, written by `flux bootstrap`
+- `clusters/lab/sources/helm-repositories.yaml`: Helm repositories Flux pulls charts from
+- `clusters/lab/operators/`: HelmReleases for sealed-secrets, cert-manager, and the CloudNativePG operator
+- `clusters/lab/barman-plugin/manifest.yaml`: vendored Barman Cloud plugin v0.16.0 manifest
+- `clusters/lab/databases/`: the `lab-pg` Cluster, its scheduled backup, Garage and its ObjectStore, the PodMonitor and alert rules, the LAN service, and their network policies (in `netpol/`)
+- `clusters/lab/monitoring/`: HelmReleases for kube-prometheus-stack, Loki, and Alloy, plus the Loki data source
+- `clusters/lab/tailscale/`: HelmRelease for the Tailscale operator
+- `clusters/lab/ingress/ingress-https.yaml`: Tailscale Ingresses for Grafana, Prometheus, Jupyter, pgAdmin, and the website
+- `clusters/lab/netpol/`: monitoring and tailnet network policies
+- `clusters/lab/sealed/`: SealedSecrets for every app secret, safe to commit because they hold only ciphertext
+- `clusters/lab/pgadmin/`, `clusters/lab/notebooks/`, `clusters/lab/website/`: the apps
 
-Remote access and apps:
-- `ingress-https.yaml`: Tailscale Ingresses
-- `pgadmin.yaml`: pgAdmin with a preconfigured connection to `lab-pg`
-- `notebooks.yaml`: Jupyter namespace, service account, and deployment
-- `website.yaml`: static website, with a LAN service and a NetworkPolicy
-
-Network policies (`netpol/`):
-- `databases-default-deny.yaml`: deny all traffic in `databases` by default
-- `lab-pg-ingress.yaml`, `lab-pg-egress.yaml`: what may reach and leave Postgres
-- `garage-ingress.yaml`: only `lab-pg` may reach Garage
-- `monitoring-ingress.yaml`: Grafana and Prometheus access
-- `grafana-tailnet.yaml`, `tailnet-expose.yaml`, `notebook-tailnet.yaml`: Tailscale-only services and their policies
+Not applied by Flux, on purpose:
+- `lab-pg-restore.yaml` and `lab-pg-backup-plugin-test.yaml` (at the repo root): one-off restore and backup tests. Applying them automatically would create a scratch cluster or a manual backup.
 
 ## Not in this repo
 
