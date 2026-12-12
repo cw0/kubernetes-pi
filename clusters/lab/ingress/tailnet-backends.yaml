@@ -1,0 +1,69 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: grafana-tailnet
+  namespace: monitoring
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: grafana
+    app.kubernetes.io/instance: kps
+  ports:
+    - port: 3000
+      targetPort: 3000
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: jupyter-tailnet
+  namespace: notebooks
+spec:
+  type: ClusterIP
+  selector:
+    app: jupyter
+  ports:
+    - port: 8888
+      targetPort: 8888
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pgadmin-tailnet
+  namespace: pgadmin
+spec:
+  type: ClusterIP
+  selector:
+    app: pgadmin
+  ports:
+    - port: 8080
+      targetPort: 8080
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: prometheus-tailnet
+  namespace: monitoring
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: prometheus
+  ports:
+    - port: 9090
+      targetPort: 9090
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: website-tailnet
+  namespace: website
+spec:
+  type: ClusterIP
+  selector:
+    app: website
+  ports:
+    - port: 8080
+      targetPort: 8080
