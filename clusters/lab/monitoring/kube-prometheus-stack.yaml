@@ -53,6 +53,13 @@ spec:
           - sourceLabels: [__name__]
             regex: "(apiserver|etcd)_.*_bucket"
             action: drop
+    kubelet:
+      serviceMonitor:
+        # The kubelet also exports client-side API server and etcd histograms
+        metricRelabelings:
+          - sourceLabels: [__name__]
+            regex: "(apiserver|etcd)_.*_bucket"
+            action: drop
     kubeControllerManager:
       enabled: false
     kubeEtcd:
