@@ -20,12 +20,12 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: website-from-tailscale
-  namespace: website
+  name: frontend-from-tailscale
+  namespace: frontend
 spec:
   podSelector:
     matchLabels:
-      app: website
+      app: frontend
   policyTypes:
     - Ingress
   ingress:

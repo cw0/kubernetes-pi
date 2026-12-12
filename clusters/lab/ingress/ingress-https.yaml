@@ -61,3 +61,19 @@ spec:
   tls:
     - hosts:
         - pgadmin
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: frontend-https
+  namespace: frontend
+spec:
+  ingressClassName: tailscale
+  defaultBackend:
+    service:
+      name: frontend-tailnet
+      port:
+        number: 8080
+  tls:
+    - hosts:
+        - frontend
