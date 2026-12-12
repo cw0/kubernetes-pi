@@ -22,7 +22,7 @@ spec:
         runAsNonRoot: true
       containers:
         - name: nginx
-          image: ghcr.io/cw0/coin-ticker-frontend:ci-4 # {"$imagepolicy": "flux-system:frontend"}
+          image: ghcr.io/cw0/coin-ticker-frontend:ci-5 # {"$imagepolicy": "flux-system:frontend"}
           ports:
             - containerPort: 8080
           securityContext:
